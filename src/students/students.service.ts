@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Student } from './student.entity.js';
@@ -40,9 +40,15 @@ export class StudentsService {
   return { ...student, payments };
 }
 
-  async remove(id: number) {
-    const res = await this.studentsRepo.delete(id);
-    if (!res.affected) throw new NotFoundException('Студент не найден');
-    return { deleted: true };
+async remove(id: number) {
+  const payments = await this.paymentsRepo.count({ where: { studentId: id } });
+  if (payments > 0) {
+    throw new ConflictException(
+      'У студента есть зарегистрированные платежи — удаление запрещено',
+    );
   }
+  const res = await this.studentsRepo.delete(id);
+  if (!res.affected) throw new NotFoundException('Студент не найден');
+  return { deleted: true };
+}
 }
