@@ -1,0 +1,20 @@
+
+INSERT INTO students (full_name, group_name, total_due) VALUES
+('Иванов Иван', 'ПИ-21', 60000.00),
+('Петрова Анна', 'ПИ-21', 60000.00),
+('Сидоров Пётр', 'ИТ-22', 54000.00);
+
+INSERT INTO payments (student_id, amount) VALUES
+(1, 60000.00),  -- Иванов закрыл долг
+(2, 20000.00);   -- Петрова заплатила частично
+
+-- Должники: total_due − сумма всех платежей
+SELECT
+    s.full_name,
+    s.group_name,
+    s.total_due - COALESCE(SUM(p.amount), 0) AS debt
+FROM students AS s
+LEFT JOIN payments AS p ON p.student_id = s.id
+GROUP BY s.id, s.full_name, s.group_name, s.total_due
+HAVING s.total_due - COALESCE(SUM(p.amount), 0) > 0
+ORDER BY debt DESC;

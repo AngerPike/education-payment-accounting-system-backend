@@ -1,0 +1,16 @@
+
+CREATE TABLE students (
+    id          SERIAL PRIMARY KEY,
+    full_name   TEXT NOT NULL,
+    group_name  VARCHAR(50),
+    total_due   NUMERIC(12, 2) DEFAULT 0,   -- сумма к оплате за период
+    status      VARCHAR(20) DEFAULT 'active'
+);
+
+CREATE TABLE payments (
+    id          SERIAL PRIMARY KEY,
+    student_id  INTEGER NOT NULL REFERENCES students(id) ON DELETE RESTRICT,
+    amount      NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+    paid_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    method      VARCHAR(50) DEFAULT 'cash'
+);
